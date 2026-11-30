@@ -11,6 +11,33 @@ import { BrandPage } from './pages/BrandPage'
 import { ContactPage } from './pages/ContactPage'
 import './App.css'
 
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+function getRoutePath() {
+  const pathname = window.location.pathname
+
+  if (
+    BASE_PATH &&
+    (pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`))
+  ) {
+    return pathname.slice(BASE_PATH.length)
+  }
+
+  return pathname
+}
+
+function createPageUrl(page: Page, projectNo?: string | null) {
+  if (page === 'home') {
+    return `${BASE_PATH}/`
+  }
+
+  if (page === 'portfolio' && projectNo) {
+    return `${BASE_PATH}/portfolio/${projectNo}/`
+  }
+
+  return `${BASE_PATH}/${page}/`
+}
+
 function getInitialLanguage(): Language {
   try {
     return window.localStorage.getItem('woomyeong-language') === 'en' ? 'en' : 'ko'
@@ -20,17 +47,31 @@ function getInitialLanguage(): Language {
 }
 
 function getPageFromUrl(): Page {
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] as Page | undefined
+  const path = getRoutePath()
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')[0] as Page | undefined
+
   if (path && pageKeys.includes(path)) return path
 
-  // Keep old shared preview links working while moving the site to clean paths.
-  const legacyPage = new URLSearchParams(window.location.search).get('page') as Page | null
-  return legacyPage && pageKeys.includes(legacyPage) ? legacyPage : 'home'
+  const legacyPage = new URLSearchParams(
+    window.location.search
+  ).get('page') as Page | null
+
+  return legacyPage && pageKeys.includes(legacyPage)
+    ? legacyPage
+    : 'home'
 }
 
 function getPortfolioProjectFromUrl() {
-  const [, projectNo] = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')
-  return projectNo && /^0[1-9]$/.test(projectNo) ? projectNo : null
+  const [page, projectNo] = getRoutePath()
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')
+
+  return page === 'portfolio' &&
+    projectNo &&
+    /^0[1-9]$/.test(projectNo)
+    ? projectNo
+    : null
 }
 
 function App() {
@@ -53,7 +94,7 @@ function App() {
   }, [language, page, portfolioProject, text.nav, text.projects])
 
   useEffect(() => {
-    const expectedPath = page === 'portfolio' && portfolioProject ? `/portfolio/${portfolioProject}` : `/${page}`
+    const expectedPath = createPageUrl(page, portfolioProject)
     if (window.location.pathname !== expectedPath || window.location.search) {
       try {
         window.history.replaceState({ page }, '', expectedPath)
@@ -103,7 +144,7 @@ function App() {
   }, [menuOpen])
 
   const navigate = (next: Page) => {
-    const url = `/${next}`
+    const url = createPageUrl(next)
     try {
       window.history.pushState({ page: next }, '', url)
     } catch {
@@ -117,7 +158,11 @@ function App() {
 
   const selectPortfolioProject = (projectNo: string) => {
     try {
-      window.history.pushState({ page: 'portfolio', projectNo }, '', `/portfolio/${projectNo}`)
+      window.history.pushState(
+  { page: 'portfolio', projectNo },
+  '',
+  createPageUrl('portfolio', projectNo)
+)
     } catch {
       // State navigation still works in previews that restrict history changes.
     }
@@ -128,7 +173,11 @@ function App() {
 
   const closePortfolioProject = () => {
     try {
-      window.history.pushState({ page: 'portfolio' }, '', '/portfolio')
+      window.history.pushState(
+  { page: 'portfolio' },
+  '',
+  createPageUrl('portfolio')
+)
     } catch {
       // State navigation still works in previews that restrict history changes.
     }
