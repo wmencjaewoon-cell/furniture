@@ -31,7 +31,7 @@ export function Header({ copy, language, page, menuOpen, scrolled, onNavigate, o
       </header>
       <aside className={`mobile-menu ${menuOpen ? 'open' : ''}`} id="mobile-menu" aria-hidden={!menuOpen}>
         <nav>{pageKeys.map((key, index) => <button key={key} onClick={() => onNavigate(key)}><small>0{index + 1}</small><span>{copy.nav[key]}</span><Arrow /></button>)}</nav>
-        <div><p>WOOMYEONG FURNITURE</p><p>SEOUL · KOREA</p></div>
+        <div><p>WOOMYEONG FURNITURE</p><p>BUSAN · KOREA</p></div>
       </aside>
     </>
   )

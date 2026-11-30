@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { SiteCopy } from '../content'
 import { Arrow } from '../components/Arrow'
-import { archiveConsole, archiveMedia } from '../siteData'
+import { heroImage, loungeImage } from '../siteData'
 
 type ContactIconName = 'phone' | 'email' | 'chat' | 'location' | 'time'
 
@@ -22,7 +22,7 @@ export function ContactPage({ copy }: { copy: SiteCopy }) {
   return (
     <section className="contact-page">
       <header className="contact-hero">
-        <img src={archiveMedia} alt="우명가구의 브라운 톤 리빙 공간" />
+        <img src={loungeImage} alt="우명가구의 프리미엄 리빙 공간" />
         <div className="contact-hero-shade" />
         <div className="contact-hero-copy"><p className="micro light">{copy.contactHero.label}</p><h1>{copy.contactHero.title}</h1><p>{copy.contactHero.body}</p></div>
       </header>
@@ -53,7 +53,7 @@ export function ContactPage({ copy }: { copy: SiteCopy }) {
       </section>
 
       <section className="contact-showroom">
-        <img src={archiveConsole} alt="우명가구 쇼룸 공간" loading="lazy" />
+        <img src={heroImage} alt="우명가구의 프리미엄 키친과 리빙 공간" loading="lazy" />
         <div className="contact-showroom-shade" />
         <div data-reveal><p className="micro light">{copy.contactVisit.label}</p><h2>{copy.contactVisit.title}</h2><p>{copy.contactVisit.body}</p><span>SEOUL · BY APPOINTMENT</span></div>
       </section>

@@ -32,6 +32,13 @@ export function HomePage({ copy, onNavigate }: HomePageProps) {
         <p className="hero-word" aria-hidden="true">WOOMYEONG</p>
       </section>
 
+      <section className="home-manifesto pad" data-reveal>
+        <p className="micro">{copy.homeManifesto.label}</p>
+        <h2>{copy.homeManifesto.title}</h2>
+        <p>{copy.homeManifesto.body}</p>
+        <div aria-hidden="true"><span>01</span><i /><span>EST. 2026</span></div>
+      </section>
+
       <section className="home-portfolio pad">
         <div className="section-heading" data-reveal><p className="micro">01 / {copy.homePortfolio.label}</p><div><h2>{copy.homePortfolio.title}</h2><p>{copy.homePortfolio.body}</p><button className="text-button" onClick={() => onNavigate('portfolio')}>{copy.viewAll}<Arrow direction="diagonal" /></button></div></div>
         <div className="preview-gallery" data-reveal>

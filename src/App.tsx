@@ -4,6 +4,7 @@ import type { Language, Page } from './types'
 import { pageKeys } from './types'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
+import { SideFixedMenu } from './components/SideFixedMenu'
 import { HomePage } from './pages/HomePage'
 import { PortfolioPage } from './pages/PortfolioPage'
 import { BrandPage } from './pages/BrandPage'
@@ -19,7 +20,7 @@ function getInitialLanguage(): Language {
 }
 
 function getPageFromUrl(): Page {
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() as Page | undefined
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] as Page | undefined
   if (path && pageKeys.includes(path)) return path
 
   // Keep old shared preview links working while moving the site to clean paths.
@@ -27,25 +28,32 @@ function getPageFromUrl(): Page {
   return legacyPage && pageKeys.includes(legacyPage) ? legacyPage : 'home'
 }
 
+function getPortfolioProjectFromUrl() {
+  const [, projectNo] = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')
+  return projectNo && /^0[1-9]$/.test(projectNo) ? projectNo : null
+}
+
 function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [page, setPage] = useState<Page>(getPageFromUrl)
+  const [portfolioProject, setPortfolioProject] = useState<string | null>(getPortfolioProjectFromUrl)
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const text = copy[language]
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = `${text.nav[page]} | WOOMYEONG FURNITURE`
+    const projectName = portfolioProject ? text.projects.find(project => project.no === portfolioProject)?.name : null
+    document.title = `${projectName ?? text.nav[page]} | WOOMYEONG FURNITURE`
     try {
       window.localStorage.setItem('woomyeong-language', language)
     } catch {
       // Embedded previews can block storage. The selected language still works in memory.
     }
-  }, [language, page, text.nav])
+  }, [language, page, portfolioProject, text.nav, text.projects])
 
   useEffect(() => {
-    const expectedPath = `/${page}`
+    const expectedPath = page === 'portfolio' && portfolioProject ? `/portfolio/${portfolioProject}` : `/${page}`
     if (window.location.pathname !== expectedPath || window.location.search) {
       try {
         window.history.replaceState({ page }, '', expectedPath)
@@ -53,11 +61,12 @@ function App() {
         // Some embedded previews restrict history changes.
       }
     }
-  }, [page])
+  }, [page, portfolioProject])
 
   useEffect(() => {
     const onPopState = () => {
       setPage(getPageFromUrl())
+      setPortfolioProject(getPortfolioProjectFromUrl())
       window.scrollTo(0, 0)
     }
     window.addEventListener('popstate', onPopState)
@@ -86,7 +95,7 @@ function App() {
       window.clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [page, language])
+  }, [page, language, portfolioProject])
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
@@ -101,12 +110,34 @@ function App() {
       // State navigation still works in previews that restrict history changes.
     }
     setPage(next)
+    setPortfolioProject(null)
     setMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const selectPortfolioProject = (projectNo: string) => {
+    try {
+      window.history.pushState({ page: 'portfolio', projectNo }, '', `/portfolio/${projectNo}`)
+    } catch {
+      // State navigation still works in previews that restrict history changes.
+    }
+    setPage('portfolio')
+    setPortfolioProject(projectNo)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const closePortfolioProject = () => {
+    try {
+      window.history.pushState({ page: 'portfolio' }, '', '/portfolio')
+    } catch {
+      // State navigation still works in previews that restrict history changes.
+    }
+    setPortfolioProject(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   let pageContent
-  if (page === 'portfolio') pageContent = <PortfolioPage copy={text} language={language} />
+  if (page === 'portfolio') pageContent = <PortfolioPage copy={text} language={language} selectedProject={portfolioProject} onSelectProject={selectPortfolioProject} onCloseProject={closePortfolioProject} />
   else if (page === 'brand') pageContent = <BrandPage copy={text} onNavigate={navigate} />
   else if (page === 'contact') pageContent = <ContactPage copy={text} />
   else pageContent = <HomePage copy={text} onNavigate={navigate} />
@@ -115,8 +146,9 @@ function App() {
     <div className="site">
       <a className="skip-link" href="#main">Skip to content</a>
       <Header copy={text} language={language} page={page} menuOpen={menuOpen} scrolled={scrolled} onNavigate={navigate} onLanguageChange={setLanguage} onMenuToggle={() => setMenuOpen(open => !open)} />
-      <main id="main" key={page}>{pageContent}</main>
+      <main id="main" key={`${page}-${portfolioProject ?? 'index'}`}>{pageContent}</main>
       <Footer copy={text} onNavigate={navigate} />
+      <SideFixedMenu hidden={menuOpen} onInquiry={() => navigate('contact')} />
     </div>
   )
 }

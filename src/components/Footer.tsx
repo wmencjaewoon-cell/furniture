@@ -16,7 +16,7 @@ export function Footer({ copy, onNavigate }: FooterProps) {
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>{copy.top}<span>↑</span></button>
       </div>
       <div className="footer-nav">{pageKeys.map(key => <button key={key} onClick={() => onNavigate(key)}>{copy.nav[key]}</button>)}</div>
-      <div className="footer-meta"><span>© 2026 WOOMYEONG FURNITURE</span><span>SEOUL · KOREA</span></div>
+      <div className="footer-meta"><span>© 2026 WOOMYEONG FURNITURE</span><span>BUSAN · KOREA</span></div>
     </footer>
   )
 }

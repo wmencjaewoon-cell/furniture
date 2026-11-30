@@ -11,4 +11,10 @@ await Promise.all(routes.map(async route => {
   await copyFile(entry, resolve(directory, 'index.html'))
 }))
 
+await Promise.all(Array.from({ length: 9 }, (_, index) => String(index + 1).padStart(2, '0')).map(async project => {
+  const directory = resolve(output, 'portfolio', project)
+  await mkdir(directory, { recursive: true })
+  await copyFile(entry, resolve(directory, 'index.html'))
+}))
+
 await copyFile(entry, resolve(output, '404.html'))
